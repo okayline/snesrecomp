@@ -1121,3 +1121,27 @@ void sa1_saveload(Sa1 *sa1, SaveLoadInfo *sli) {
   sli->func(sli, &sa1->extra_cycles, sizeof(sa1->extra_cycles));
   sli->func(sli, &sa1->cpu_bus_address, sizeof(sa1->cpu_bus_address));
 }
+
+#include "interp816.h"
+void sa1_debug_view(const Sa1 *sa1, Sa1DebugView *v) {
+  const Interp816 *c = sa1->cpu;
+  const Sa1Io *io = &sa1->io;
+  v->pc24 = ((uint32_t)c->k << 16) | c->pc;
+  v->a = c->a; v->x = c->x; v->y = c->y; v->sp = c->sp; v->dp = c->dp; v->db = c->db;
+  v->p = (uint8_t)((c->n << 7) | (c->v << 6) | (c->mf << 5) | (c->xf << 4) |
+                   (c->d << 3) | (c->i << 2) | (c->z << 1) | c->c);
+  v->e = c->e; v->waiting = c->waiting; v->stopped = c->stopped;
+  v->irq_wanted = c->irqWanted; v->nmi_wanted = c->nmiWanted;
+  v->sa1_reset = io->sa1_reset; v->sa1_ready = io->sa1_ready;
+  v->sa1_irq = io->sa1_irq; v->sa1_nmi = io->sa1_nmi;
+  v->smeg = io->smeg; v->cmeg = io->cmeg;
+  v->cpu_irq_flag = io->cpu_irq_flag; v->sa1_irq_flag = io->sa1_irq_flag;
+  v->timer_irq_flag = io->timer_irq_flag; v->dma_irq_flag = io->dma_irq_flag;
+  v->sa1_nmi_flag = io->sa1_nmi_flag;
+  v->cpu_irq_enable = io->cpu_irq_enable; v->sa1_irq_enable = io->sa1_irq_enable;
+  v->timer_irq_enable = io->timer_irq_enable; v->dma_irq_enable = io->dma_irq_enable;
+  v->reset_vector = io->reset_vector; v->nmi_vector = io->nmi_vector; v->irq_vector = io->irq_vector;
+  for (int i = 0; i < 4; i++) { v->bank_select[i] = io->bank_select[i]; v->bank_mode[i] = io->bank_mode[i]; }
+  v->instructions = sa1->instructions; v->master_clock = sa1->master_clock;
+  v->iram = sa1->iram;
+}

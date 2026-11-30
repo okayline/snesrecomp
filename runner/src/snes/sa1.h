@@ -52,4 +52,22 @@ bool sa1_cpu_irq_pending(const Sa1 *sa1);
 uint64_t sa1_instructions_executed(const Sa1 *sa1);
 uint64_t sa1_master_clock(const Sa1 *sa1);
 
+/* Read-only debugger view: the SA-1 CPU's registers and its control state. */
+typedef struct Sa1DebugView {
+  uint32_t pc24;
+  uint16_t a, x, y, sp, dp;
+  uint8_t db, p;
+  bool e, waiting, stopped, irq_wanted, nmi_wanted;
+  bool sa1_reset, sa1_ready, sa1_irq, sa1_nmi;      /* $2200 as last written */
+  uint8_t smeg, cmeg;                               /* $2200 / $2209 messages */
+  bool cpu_irq_flag, sa1_irq_flag, timer_irq_flag, dma_irq_flag, sa1_nmi_flag;
+  bool cpu_irq_enable, sa1_irq_enable, timer_irq_enable, dma_irq_enable;
+  uint16_t reset_vector, nmi_vector, irq_vector;
+  uint8_t bank_select[4];
+  bool bank_mode[4];
+  uint64_t instructions, master_clock;
+  const uint8_t *iram;
+} Sa1DebugView;
+void sa1_debug_view(const Sa1 *sa1, Sa1DebugView *out);
+
 #endif
