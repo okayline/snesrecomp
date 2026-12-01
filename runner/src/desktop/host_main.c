@@ -3700,7 +3700,12 @@ static void LauncherSeed(RecompLauncherCSettings *ls, RecompLauncherCGameInfo *g
   RendererEnumerate();
   gi->renderer_labels  = g_renderer_label_ptr;
   gi->num_renderers    = g_renderer_count;
-  gi->config_path = config_file;  /* hotkey editor targets the live config */
+  /* hotkey editor targets the live config. NULL means the default
+   * config.ini in the (exe-anchored) working directory -- the file
+   * ParseConfigFile reads -- so name it: the launcher keeps its window size
+   * in launcher-window.ini beside this path and saves nothing without it,
+   * which made a resized launcher open at full size again every time. */
+  gi->config_path = config_file ? config_file : "config.ini";
   gi->mods = NULL;
   if (game->mods_provider)
     gi->mods = (const RecompLauncherCModProvider *)game->mods_provider();
