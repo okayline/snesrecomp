@@ -1043,6 +1043,20 @@ static void observe_instruction(Sa1 *sa1) {
   }
 }
 
+/* Optional SA-1 overclock, in percent of the real chip's speed (100 = exact).
+ * Each instruction then costs proportionally fewer master clocks, so the SA-1
+ * gets more done between two video frames: a game whose heavy work lives on
+ * the SA-1 slows down less when there is a lot on screen. The SA-1 timer
+ * advances with the clocks actually spent, so it stays in step with the
+ * master clock. Host setting only: not part of the saved state. */
+static unsigned s_overclock_percent = 100;
+void sa1_set_overclock_percent(unsigned percent) {
+  if (percent < 100) percent = 100;
+  if (percent > 400) percent = 400;
+  s_overclock_percent = percent;
+}
+unsigned sa1_overclock_percent(void) { return s_overclock_percent; }
+
 void sa1_sync(Sa1 *sa1, uint64_t master_clock) {
   if (!sa1 || master_clock <= sa1->master_clock) return;
   while (sa1->master_clock < master_clock) {
@@ -1064,6 +1078,10 @@ void sa1_sync(Sa1 *sa1, uint64_t master_clock) {
     uint32_t clocks =
         ((uint32_t)cycles + sa1->extra_cycles) *
         SA1_MASTER_CLOCKS_PER_CPU_CYCLE;
+    if (s_overclock_percent != 100) {
+      clocks = clocks * 100u / s_overclock_percent;
+      if (clocks < 1) clocks = 1;
+    }
     sa1->master_clock += clocks;
     timer_advance(sa1, clocks);
     sa1->instructions++;

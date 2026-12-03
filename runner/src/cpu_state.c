@@ -781,7 +781,29 @@ void cpu_aot_instruction_boundary(CpuState *cpu) {
         g_cpu_aot_instruction_boundary_hook(cpu);
 }
 
+/* Optional main-CPU overclock, in percent of the real 65816 (100 = exact).
+ * Every instruction's cost in master clocks is scaled down, so the main CPU
+ * gets more done per video frame while the beam, the APU and the
+ * coprocessors keep real time. The remainder carries over so small charges
+ * (6 or 8 clocks) still add up exactly. Host setting, not saved state. */
+static unsigned s_main_overclock = 100;
+static uint64 s_main_overclock_rem;
+void cpu_set_main_overclock_percent(unsigned percent) {
+    if (percent < 100) percent = 100;
+    if (percent > 400) percent = 400;
+    s_main_overclock = percent;
+    s_main_overclock_rem = 0;
+}
+unsigned cpu_main_overclock_percent(void) { return s_main_overclock; }
+uint64 cpu_main_overclock_scale(uint64 clocks) {
+    if (s_main_overclock == 100) return clocks;
+    uint64 t = clocks * 100u + s_main_overclock_rem;
+    s_main_overclock_rem = t % s_main_overclock;
+    return t / s_main_overclock;
+}
+
 void cpu_add_aot_master_cycles(CpuState *cpu, uint64 clocks) {
+    clocks = cpu_main_overclock_scale(clocks);
     cpu->master_cycles += clocks;
     if (g_cpu_aot_master_credit_hook)
         g_cpu_aot_master_credit_hook(cpu, clocks);

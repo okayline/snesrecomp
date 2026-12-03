@@ -436,6 +436,10 @@ uint32_t  cpu_region_speed(uint32_t adr);
  * refresh, DMA and interpreted instructions must not call this helper. */
 extern void (*g_cpu_aot_master_credit_hook)(CpuState *cpu, uint64 clocks);
 void cpu_add_aot_master_cycles(CpuState *cpu, uint64 clocks);
+/* Main-CPU speed in percent of the real 65816 (100 = exact, up to 400). */
+void cpu_set_main_overclock_percent(unsigned percent);
+unsigned cpu_main_overclock_percent(void);
+uint64 cpu_main_overclock_scale(uint64 clocks);
 /* A region-paced instruction that stays compiled, at its start: reported as
  * the interpreter reports each of its instructions (g_interp_bridge_pc_hook). */
 void cpu_aot_insn_begin(const CpuState *cpu, uint32_t pc16);
